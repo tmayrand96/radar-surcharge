@@ -1,4 +1,5 @@
 from decimal import Decimal
+
 import pytest
 
 from app.surcharge import compute_surcharge
@@ -13,7 +14,7 @@ def test_compute_surcharge_standard() -> None:
 
 
 def test_compute_surcharge_zero_rate() -> None:
-    result = compute_surcharge(Decimal("50.00"), Decimal("0"))
+    result = compute_surcharge(Decimal("50.00"), Decimal(0))
 
     assert result.surcharge_amount == Decimal("0.00")
     assert result.total_amount == Decimal("50.00")
