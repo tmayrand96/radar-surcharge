@@ -11,6 +11,20 @@ import streamlit as st
 
 from app.radar import DeadlineItem, compute_weekly_radar
 
+STATUS_COLORS: dict[str, str] = {
+    "OK": "#10B981",
+    "Tendu": "#F59E0B",
+    "Surcharge": "#EF4444",
+}
+
+
+def _style_status(value: Any) -> str:
+    """Colorize status labels using the DevOps semantic palette."""
+    color = STATUS_COLORS.get(str(value))
+    if not color:
+        return ""
+    return f"color: {color}; font-weight: 600;"
+
 
 def _row_to_deadline(row: dict[str, Any]) -> DeadlineItem:
     """Convert a data_editor row (or JSON dict) to DeadlineItem, supporting FR/EN keys."""
@@ -114,6 +128,7 @@ def _export_to_json(deadlines: list[DeadlineItem]) -> str:
 def main() -> None:
     st.set_page_config(page_title="radar-surcharge MVP", layout="wide")
     st.title("radar-surcharge — Radar temporel (MVP)")
+    st.caption("Capacité · Étalement · Détection de surcharge")
 
     # ========== Paramètres Section ==========
     with st.expander("⚙️ Paramètres", expanded=True):
@@ -263,7 +278,8 @@ def main() -> None:
                 for r in filtered_reports
             ]
         )
-        st.dataframe(df_display, use_container_width=True)
+        styled_df = df_display.style.map(_style_status, subset=["Statut"])
+        st.dataframe(styled_df, use_container_width=True)
 
         # ========== Graphique Charge vs Capacité ==========
         st.subheader("📉 Charge vs Capacité")
